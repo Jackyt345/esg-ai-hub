@@ -1,0 +1,108 @@
+rules_version = '2';
+
+// 醫療永續 AI 工作站：Firestore 存取規則
+// 規則在伺服器端執行，網頁端改不掉。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function registered() { return signedIn() && exists(userPath(request.auth.uid)); }
+    function me() { return get(userPath(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function groups() { return ['A', 'B', 'C', 'D']; }
+    function acctOf(g) { return g in ['A', 'B'] ? 'claude' : 'gpt'; }
+    function quotaPath(g, w) { return /databases/$(database)/documents/quota/$(g + '_' + string(w)); }
+    function countBefore(p) { return exists(p) ? get(p).data.count : 0; }
+
+    // 助教名單：只能由 Firebase 後台新增
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // 註冊資料：本人與助教可讀；本人建立或修改
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'studentId', 'group', 'email', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
+        && request.resource.data.studentId is string
+        && request.resource.data.studentId.matches('^[A-Za-z0-9]{4,15}$')
+        && (request.resource.data.group in groups() || (request.resource.data.group == 'TA' && isAdmin()))
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // 分組資料：已註冊者可讀；只有該組組員或助教可改
+    match /groups/{g} {
+      allow read: if registered();
+      allow create, update: if g in groups()
+        && (isAdmin() || (registered() && me().group == g))
+        && request.resource.data.keys().hasOnly(['name', 'leader', 'members', 'by', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.leader is string && request.resource.data.leader.size() <= 20
+        && request.resource.data.members is string && request.resource.data.members.size() <= 300
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // 每組每週已用次數，與預約同一次交易更新
+    match /quota/{key} {
+      allow read: if registered();
+      allow create, update: if registered()
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count is int
+        && request.resource.data.count >= 0 && request.resource.data.count <= 3
+        && (isAdmin() || key.split('_')[0] == me().group);
+    }
+
+    // 預約：A、B 組限 Claude，C、D 組限 ChatGPT；每週 3 次；不可預約已結束時段
+    function validBooking(id, d) {
+      let parts = d.date.split('-');
+      let t = timestamp.date(int(parts[0]), int(parts[1]), int(parts[2]));
+      let start = timestamp.date(2026, 10, 25);
+      let qp = quotaPath(d.group, d.week);
+      return d.keys().hasOnly(['date', 'acct', 'block', 'week', 'group', 'uid', 'name', 'at'])
+        && d.uid == request.auth.uid
+        && d.group in groups()
+        && (isAdmin() || d.group == me().group)
+        && d.acct == acctOf(d.group)
+        && d.block in [1, 2, 3]
+        && d.date.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && id == d.date + '_' + d.acct + '_' + string(d.block)
+        && d.week is int && d.week >= 0 && d.week < 11
+        && t >= start
+        && (t - start).seconds() >= d.week * 604800
+        && (t - start).seconds() < (d.week + 1) * 604800
+        && request.time < t + duration.value(1 + 5 * d.block, 'h')
+        && d.name is string && d.name.size() <= 20
+        && d.at == request.time
+        && getAfter(qp).data.count == countBefore(qp) + 1;
+    }
+    match /bookings/{id} {
+      allow read: if registered();
+      allow create: if registered() && validBooking(id, request.resource.data);
+      allow delete: if (isAdmin() || (registered() && me().group == resource.data.group))
+        && getAfter(quotaPath(resource.data.group, resource.data.week)).data.count
+           == get(quotaPath(resource.data.group, resource.data.week)).data.count - 1;
+    }
+
+    // 聊天室：已註冊者可讀寫；助教訊息由伺服器確認身分
+    match /chat/{id} {
+      allow read: if registered();
+      allow create: if registered()
+        && request.resource.data.keys().hasOnly(['text', 'uid', 'name', 'group', 'ta', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+        && request.resource.data.name == me().name
+        && request.resource.data.group == me().group
+        && request.resource.data.ta == isAdmin()
+        && request.resource.data.at == request.time;
+      allow delete: if isAdmin();
+    }
+  }
+}

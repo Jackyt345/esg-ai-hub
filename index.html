@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>醫療永續 AI 工作站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+
+/* Layout: one reading column; diagonal slim strips mark sections; booking grid scrolls inside its own box */
+:root {
+  --bg: #ffffff;
+  --surface: #f6f8f7;
+  --fg: #1c2421;
+  --muted: #5d6b66;
+  --line: #dde4e1;
+  --accent: #127a63;
+  --accent-soft: rgba(18,122,99,0.10);
+  --claude: #b85a35;
+  --claude-soft: rgba(184,90,53,0.10);
+  --gpt: #2f5f9e;
+  --gpt-soft: rgba(47,95,158,0.10);
+  --amber: #d39b1c;
+  --ga: #127a63; --gb: #2f5f9e; --gc: #b85a35; --gd: #8a5bb0;
+  --danger: #b3261e;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --fg: #e5ece9; --muted: #9aa9a3; --line: #2c3632;
+  --accent: #4cc3a3; --accent-soft: rgba(76,195,163,0.14);
+  --claude: #e08a63; --claude-soft: rgba(224,138,99,0.15);
+  --gpt: #7fa8e0; --gpt-soft: rgba(127,168,224,0.15);
+  --amber: #e8b84a; --ga: #4cc3a3; --gb: #7fa8e0; --gc: #e08a63; --gd: #b993dc; --danger: #f2827a;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --fg: #e5ece9; --muted: #9aa9a3; --line: #2c3632;
+  --accent: #4cc3a3; --accent-soft: rgba(76,195,163,0.14);
+  --claude: #e08a63; --claude-soft: rgba(224,138,99,0.15);
+  --gpt: #7fa8e0; --gpt-soft: rgba(127,168,224,0.15);
+  --amber: #e8b84a; --ga: #4cc3a3; --gb: #7fa8e0; --gc: #e08a63; --gd: #b993dc; --danger: #f2827a;
+  color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.65; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; display: grid; gap: 40px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(24px, 4vw, 32px); font-weight: 700; letter-spacing: 0.02em; }
+h2 { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 18px; height: 4px; background: var(--accent); transform: skewX(-38deg); border-radius: 1px; flex: none; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.strips { display: flex; gap: 6px; height: 5px; margin-bottom: 14px; }
+.strips i { display: block; height: 4px; transform: skewX(-38deg); border-radius: 1px; }
+.strips i:nth-child(1) { width: 56px; background: var(--accent); }
+.strips i:nth-child(2) { width: 26px; background: var(--claude); }
+.strips i:nth-child(3) { width: 12px; background: var(--gpt); }
+.strips i:nth-child(4) { width: 6px; background: var(--amber); }
+header { display: grid; gap: 8px; }
+header .lead { max-width: 64ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+
+section { display: grid; gap: 14px; min-width: 0; }
+
+.accounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.acct { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; position: relative; overflow: hidden; }
+.acct::after { content: ""; position: absolute; top: 14px; right: -6px; width: 44px; height: 4px; transform: skewX(-38deg); }
+.acct.claude::after { background: var(--claude); }
+.acct.gpt::after { background: var(--gpt); }
+.acct .tool { font-weight: 700; font-size: 17px; }
+.acct.claude .tool { color: var(--claude); }
+.acct.gpt .tool { color: var(--gpt); }
+.acct .mail { font-family: var(--font-mono); font-size: 14px; }
+
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.gcard { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; align-content: start; }
+.gtag { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.gtag .badge { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; color: #fff; font-family: var(--font-mono); font-size: 14px; }
+.gcard label { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); letter-spacing: 0.04em; }
+input, textarea, select { font: inherit; font-size: 14.5px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; width: 100%; box-sizing: border-box; }
+textarea { resize: vertical; min-height: 64px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+button { font: inherit; font-size: 14px; cursor: pointer; border-radius: 7px; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 6px 14px; }
+button.ghost { background: transparent; color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.saved { font-size: 12.5px; color: var(--muted); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.toolbar select { width: auto; }
+.weeks { display: flex; gap: 6px; flex-wrap: wrap; }
+.weeks button { background: transparent; color: var(--fg); border-color: var(--line); padding: 4px 10px; font-size: 13px; }
+.weeks button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.quota { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.quota span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-variant-numeric: tabular-nums; }
+.quota span.full { border-color: var(--amber); }
+
+.gridbox { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table.slots { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 13.5px; }
+.slots th, .slots td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: center; }
+.slots thead th { font-weight: 500; color: var(--muted); font-size: 12.5px; background: var(--surface); }
+.slots thead tr:first-child th.c { color: var(--claude); font-weight: 700; font-size: 13.5px; border-bottom: 2px solid var(--claude); }
+.slots thead tr:first-child th.g { color: var(--gpt); font-weight: 700; font-size: 13.5px; border-bottom: 2px solid var(--gpt); }
+.slots td.day { text-align: left; white-space: nowrap; padding-left: 12px; }
+.slots td.day b { font-family: var(--font-mono); font-weight: 500; }
+.slots td.sep, .slots th.sep { border-left: 1px solid var(--line); }
+.slots tr:last-child td { border-bottom: 0; }
+.slot { width: 100%; min-height: 34px; border-radius: 6px; font-size: 13px; padding: 4px; }
+.slot.free { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.slot.free:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); border-style: solid; }
+.slot.taken { border: 0; color: #fff; cursor: default; }
+.slot.mine { cursor: pointer; }
+.slot.past { background: transparent; border: 0; color: var(--line); cursor: default; }
+.slot.confirm { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+.chat { border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 460px; overflow: hidden; }
+.chat-head { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.live { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.msgs { overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 78%; display: grid; gap: 2px; }
+.msg .who { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.msg .bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.me { align-self: flex-end; }
+.msg.me .who { justify-content: flex-end; }
+.msg.me .bubble { background: var(--accent-soft); border-color: transparent; }
+.msg.ta .bubble { border-color: var(--accent); }
+.tabadge { background: var(--accent); color: #fff; border-radius: 4px; padding: 0 6px; font-size: 11px; }
+.compose { border-top: 1px solid var(--line); padding: 10px; display: flex; gap: 8px; align-items: flex-end; }
+.compose textarea { min-height: 40px; height: 40px; }
+.compose button { flex: none; white-space: nowrap; height: 40px; }
+.empty { color: var(--muted); font-size: 14px; text-align: center; margin: auto; max-width: 30ch; }
+
+.notice { font-size: 13px; color: var(--muted); border-left: 3px solid var(--amber); padding: 4px 0 4px 10px; }
+.statement { border-top: 1px solid var(--line); padding-top: 22px; }
+.statement ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; font-size: 14px; }
+@media (max-width: 520px) { .msg { max-width: 92%; } .chat { height: 420px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.gate { border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; max-width: 420px; }
+.gate .row input { flex: 1; min-width: 0; }
+.err { color: var(--danger); font-size: 13px; }
+.who-row { display: flex; gap: 8px; padding: 8px 10px 0; flex-wrap: wrap; }
+.who-row input { width: 9em; }
+.who-row select { width: auto; }
+
+#app { display: grid; gap: 40px; }
+.headrow { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.userchip { display: flex; align-items: center; gap: 8px; font-size: 13.5px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 14px; }
+.small-btn { padding: 3px 10px; font-size: 12.5px; border-radius: 999px; }
+.field { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); letter-spacing: 0.04em; }
+.consent { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); }
+.consent input { width: auto; margin-top: 4px; }
+.roster { min-width: 560px; }
+.roster td, .roster th { text-align: left; padding-left: 12px; }
+input[readonly], textarea[readonly] { background: var(--surface); color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="strips" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="headrow">
+      <h1>醫療永續與 ESG｜AI 工作站</h1>
+      <div class="userchip" id="userchip" hidden>
+        <span id="userlabel"></span>
+        <button type="button" class="ghost small-btn" id="editprofile">修改資料</button>
+        <button type="button" class="ghost small-btn" id="signout">登出</button>
+      </div>
+    </div>
+    <p class="lead">各組以 Claude 或 ChatGPT 完成分組作業，並生成期末成果發表用的 A2 海報。登入後登記組別、預約使用時段；有任何問題可在聊天室直接問助教。</p>
+    <div class="meta"><span>XB500201・115 學年度第 1 學期</span><span>授課教師：蔡文宜</span><span>課程助教：唐晨峰</span></div>
+  </header>
+
+  <section class="gate" id="signin" hidden>
+    <p>請使用 Google 帳號登入。</p>
+    <div class="row"><button type="button" id="googlebtn">使用 Google 登入</button></div>
+    <span class="err" id="signinerr"></span>
+  </section>
+
+  <form class="gate" id="register" hidden>
+    <p><b>第一次登入，請填寫基本資料</b></p>
+    <label for="rname" class="field">姓名<input id="rname" maxlength="20" required></label>
+    <label for="rsid" class="field">學號<input id="rsid" maxlength="15" required pattern="[A-Za-z0-9]{4,15}" inputmode="latin"></label>
+    <label for="rgroup" class="field">組別
+      <select id="rgroup" required>
+        <option value="">請選擇</option>
+        <option value="A">A 組（Claude）</option><option value="B">B 組（Claude）</option>
+        <option value="C">C 組（ChatGPT）</option><option value="D">D 組（ChatGPT）</option>
+        <option value="TA" id="rgroup-ta" hidden>助教</option>
+      </select>
+    </label>
+    <label class="consent small" for="rconsent"><input type="checkbox" id="rconsent" required>
+      <span>我同意本課程蒐集姓名、學號、組別與 Google 帳號 email，僅用於分組、預約與課程聯繫，學期結束後刪除。</span></label>
+    <div class="row"><button type="submit" id="rsubmit">儲存</button><button type="button" class="ghost" id="rcancel" hidden>取消</button></div>
+    <span class="err" id="regerr"></span>
+  </form>
+
+  <div id="app" hidden>
+  <section aria-labelledby="h-acct">
+    <h2 id="h-acct">兩組課程帳號</h2>
+    <div class="accounts">
+      <div class="acct claude">
+        <span class="tool">Claude</span>
+        <span class="mail">tmuesg01@gmail.com</span>
+        <span class="small"><b>A、B 組</b>預約使用</span>
+        <span class="small muted">文獻與永續報告書整理、ESG 指標分析、海報版面生成</span>
+      </div>
+      <div class="acct gpt">
+        <span class="tool">ChatGPT</span>
+        <span class="mail">tmuesg02@gmail.com</span>
+        <span class="small"><b>C、D 組</b>預約使用</span>
+        <span class="small muted">題目發想、文字潤飾、海報插圖與圖示生成</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-groups">
+    <h2 id="h-groups">分組登記</h2>
+    <p class="small muted">各組組員可編輯自己組別的卡片，按「儲存」後全班同步看到。成員請以頓號或換行分隔。</p>
+    <div class="groups" id="groups"></div>
+  </section>
+
+  <section aria-labelledby="h-book">
+    <h2 id="h-book">預約時段</h2>
+    <p class="small muted">自 10/25 起開放，每組每週可預約 3 次，每次 5 小時；A、B 組預約 Claude，C、D 組預約 ChatGPT。點空白格即替本組預約；再點本組的格子可取消。</p>
+    <div class="toolbar">
+      <span class="small" id="mygrouplabel"></span>
+      <label class="row small" for="actgroup" id="actgroupwrap" hidden>代為操作組別
+        <select id="actgroup"><option value="A">A 組</option><option value="B">B 組</option><option value="C">C 組</option><option value="D">D 組</option></select>
+      </label>
+      <div class="quota" id="quota" aria-label="本週各組已預約次數"></div>
+    </div>
+    <div class="weeks" id="weeks" role="group" aria-label="選擇週次"></div>
+    <div class="gridbox"><table class="slots" id="slots"></table></div>
+    <p class="notice" id="booknote" hidden></p>
+  </section>
+
+  <section aria-labelledby="h-chat">
+    <h2 id="h-chat">助教聊天室</h2>
+    <div class="chat">
+      <div class="chat-head"><span class="live" id="livestate">即時連線</span><span class="muted">訊息全班可見，請勿張貼個資或帳號密碼</span></div>
+      <div class="msgs" id="msgs"><p class="empty">還沒有訊息。</p></div>
+      <form class="compose" id="compose">
+        <textarea id="chatinput" maxlength="500" placeholder="輸入問題，Enter 送出，Shift+Enter 換行" aria-label="訊息"></textarea>
+        <button type="submit" id="sendbtn">送出</button>
+      </form>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-roster" id="roster" hidden>
+    <h2 id="h-roster">已註冊名單（僅助教可見）</h2>
+    <div class="row"><button type="button" class="ghost" id="csvusers">下載名單 CSV</button><button type="button" class="ghost" id="csvbook">下載預約紀錄 CSV</button><span class="small muted" id="rostercount"></span></div>
+    <div class="gridbox"><table class="slots roster" id="rostertable"></table></div>
+  </section>
+  </div>
+
+  <section class="statement" aria-labelledby="h-stmt">
+    <h2 id="h-stmt">使用聲明</h2>
+    <ol>
+      <li>期末成果海報與期末書面報告須加註所使用的 AI（Claude、ChatGPT 或兩者）；書面報告末頁附 AI 使用聲明，列出工具、使用日期、用途、主要提示詞與人工查證方式。</li>
+      <li>課程帳號由助教管理，密碼與登入驗證碼不公開；依 Anthropic 與 OpenAI 使用條款，帳號不得分享或轉交他人使用。</li>
+      <li>請勿輸入病人個資、病歷或醫院、企業未公開資料；AI 產出的數據與文獻須查證原始來源後才能放入成果。</li>
+      <li>本網站蒐集的姓名、學號、組別與 email 僅供本課程使用，學期結束後刪除。</li>
+    </ol>
+  </section>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, onSnapshot, addDoc, runTransaction, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ===== 部署時貼上 Firebase 專案設定（Firebase 後台 > 專案設定 > 你的應用程式） =====
+const firebaseConfig = {
+  apiKey: "AIzaSyC4pv57UhMJV7vTakC8IrodyTpC65fLBJs",
+  authDomain: "tmu-esg-ai.firebaseapp.com",
+  projectId: "tmu-esg-ai",
+  appId: "1:893204198364:web:548b3e3d6d8c21b07e1519"
+};
+
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const db = getFirestore(fb);
+
+const GROUPS = ["A", "B", "C", "D"];
+const GCOLOR = { A: "var(--ga)", B: "var(--gb)", C: "var(--gc)", D: "var(--gd)" };
+const ACCTS = [{ id: "claude", label: "Claude" }, { id: "gpt", label: "ChatGPT" }];
+const BLOCKS = [{ id: 1, s: 9, e: 14 }, { id: 2, s: 14, e: 19 }, { id: 3, s: 19, e: 24 }];
+const START = Date.UTC(2026, 9, 25);
+const WEEKS = 11;
+const LIMIT = 3;
+const ALLOW = { A: "claude", B: "claude", C: "gpt", D: "gpt" };
+const WD = ["日", "一", "二", "三", "四", "五", "六"];
+
+const $ = (id) => document.getElementById(id);
+const dateOf = (i) => new Date(START + i * 864e5).toISOString().slice(0, 10);
+const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`;
+const endsAt = (d, b) => Date.parse(`${d}T00:00:00+08:00`) + b.e * 36e5;
+const hh = (n) => String(n).padStart(2, "0") + ":00";
+const show = (id, on) => { $(id).hidden = !on; };
+
+let me = null, profile = null, admin = false;
+let groups = {}, bookings = new Map(), msgs = [], users = [];
+let week = 0, confirmId = null, unsubs = [];
+const todayIdx = Math.floor((Date.now() + 8 * 36e5 - START) / 864e5);
+week = Math.min(WEEKS - 1, Math.max(0, Math.floor(todayIdx / 7)));
+
+function actingGroup() { return admin ? $("actgroup").value : (profile && profile.group); }
+function errText(e) {
+  const c = e && e.code;
+  if (c === "permission-denied") return "沒有權限執行這個動作，請確認組別或重新整理。";
+  if (c === "unavailable") return "連線不穩，請稍後再試。";
+  return (e && e.message) || "暫時無法儲存，請稍後再試。";
+}
+
+/* ---------- 登入流程 ---------- */
+$("googlebtn").addEventListener("click", async () => {
+  $("signinerr").textContent = "";
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try { await signInWithPopup(auth, provider); }
+  catch (e) {
+    if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") await signInWithRedirect(auth, provider);
+    else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") $("signinerr").textContent = "登入失敗：" + errText(e);
+  }
+});
+getRedirectResult(auth).catch(() => {});
+$("signout").addEventListener("click", () => signOut(auth));
+$("editprofile").addEventListener("click", () => openRegister(true));
+$("rcancel").addEventListener("click", () => { show("register", false); show("app", true); });
+
+onAuthStateChanged(auth, async (u) => {
+  unsubs.forEach((f) => f()); unsubs = [];
+  me = u; profile = null; admin = false;
+  show("app", false); show("register", false); show("userchip", false); show("roster", false);
+  if (!u) { show("signin", true); return; }
+  show("signin", false);
+  try { admin = (await getDoc(doc(db, "admins", u.uid))).exists(); } catch (e) { admin = false; }
+  const snap = await getDoc(doc(db, "users", u.uid)).catch(() => null);
+  if (snap && snap.exists()) { profile = snap.data(); enterApp(); }
+  else openRegister(false);
+});
+
+function openRegister(editing) {
+  show("app", false);
+  show("register", true);
+  $("rgroup-ta").hidden = !admin;
+  $("rname").value = (profile && profile.name) || (me && me.displayName) || "";
+  $("rsid").value = (profile && profile.studentId) || "";
+  $("rgroup").value = (profile && profile.group) || (admin ? "TA" : "");
+  $("rconsent").checked = !!profile;
+  $("rcancel").hidden = !editing;
+  $("regerr").textContent = "";
+}
+$("register").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const body = {
+    name: $("rname").value.trim(),
+    studentId: $("rsid").value.trim(),
+    group: $("rgroup").value,
+    email: me.email,
+    updatedAt: serverTimestamp()
+  };
+  if (!body.name || !/^[A-Za-z0-9]{4,15}$/.test(body.studentId) || !body.group) { $("regerr").textContent = "請完整填寫姓名、學號（4 至 15 碼英數字）與組別。"; return; }
+  $("rsubmit").disabled = true;
+  try {
+    await setDoc(doc(db, "users", me.uid), body);
+    profile = Object.assign({}, body);
+    show("register", false);
+    enterApp();
+  } catch (e) { $("regerr").textContent = errText(e); }
+  $("rsubmit").disabled = false;
+});
+
+/* ---------- 主畫面 ---------- */
+function enterApp() {
+  show("app", true); show("userchip", true);
+  $("userlabel").textContent = `${profile.name}・${profile.group === "TA" ? "助教" : profile.group + " 組"}`;
+  $("mygrouplabel").textContent = admin ? "" : `本組：${profile.group} 組（${ALLOW[profile.group] === "claude" ? "Claude" : "ChatGPT"}）`;
+  show("actgroupwrap", admin);
+  show("roster", admin);
+  renderWeeks(); renderGroups(); renderSlots();
+  if (unsubs.length) return;
+  unsubs.push(onSnapshot(collection(db, "groups"), (s) => {
+    const next = {}; s.forEach((d) => { next[d.id] = d.data(); });
+    groups = next;
+    const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest(".gcard");
+    if (!focused) renderGroups();
+    renderSlots();
+  }));
+  unsubs.push(onSnapshot(collection(db, "bookings"), (s) => {
+    bookings = new Map(s.docs.map((d) => [d.id, d.data()]));
+    renderSlots(); if (admin) renderRoster();
+  }));
+  unsubs.push(onSnapshot(query(collection(db, "chat"), orderBy("at", "desc"), limit(200)), (s) => {
+    msgs = s.docs.map((d) => d.data()).reverse();
+    renderMsgs();
+    $("livestate").textContent = "即時連線";
+  }, () => { $("livestate").textContent = "聊天室連線中斷，請重新整理"; }));
+  if (admin) unsubs.push(onSnapshot(collection(db, "users"), (s) => {
+    users = s.docs.map((d) => Object.assign({ uid: d.id }, d.data()));
+    renderRoster();
+  }));
+}
+$("actgroup").addEventListener("change", () => { confirmId = null; renderSlots(); });
+
+/* ---------- 分組卡片 ---------- */
+function renderGroups() {
+  const box = $("groups");
+  box.textContent = "";
+  for (const g of GROUPS) {
+    const d = groups[g] || {};
+    const editable = admin || (profile && profile.group === g);
+    const card = document.createElement("form");
+    card.className = "gcard";
+    card.innerHTML = `
+      <div class="gtag"><span class="badge" style="background:${GCOLOR[g]}">${g}</span><span>${g} 組</span><span class="small muted" style="font-weight:400;margin-left:auto">${ALLOW[g] === "claude" ? "Claude" : "ChatGPT"}</span></div>
+      <label for="gn-${g}">組別名稱<input id="gn-${g}" maxlength="40"></label>
+      <label for="gl-${g}">組長<input id="gl-${g}" maxlength="20"></label>
+      <label for="gm-${g}">成員<textarea id="gm-${g}" maxlength="300"></textarea></label>
+      <div class="row"><button type="submit" id="gs-${g}">儲存</button><span class="saved" id="gt-${g}"></span></div>`;
+    box.appendChild(card);
+    for (const [k, f] of [["gn", "name"], ["gl", "leader"], ["gm", "members"]]) {
+      const el = card.querySelector(`#${k}-${g}`);
+      el.value = d[f] || "";
+      el.readOnly = !editable;
+    }
+    const btn = card.querySelector(`#gs-${g}`);
+    btn.hidden = !editable;
+    if (!editable) card.querySelector(`#gt-${g}`).textContent = "僅該組組員可編輯";
+    card.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!editable) return;
+      btn.disabled = true;
+      try {
+        await setDoc(doc(db, "groups", g), {
+          name: card.querySelector(`#gn-${g}`).value.trim(),
+          leader: card.querySelector(`#gl-${g}`).value.trim(),
+          members: card.querySelector(`#gm-${g}`).value.trim(),
+          by: me.uid, updatedAt: serverTimestamp()
+        });
+        document.activeElement.blur();
+        card.querySelector(`#gt-${g}`).textContent = "已儲存";
+      } catch (e) { card.querySelector(`#gt-${g}`).textContent = errText(e); }
+      btn.disabled = false;
+    });
+  }
+}
+function groupLabel(g) {
+  const n = groups[g] && groups[g].name;
+  return n ? `${g}・${n}` : `${g} 組`;
+}
+
+/* ---------- 預約 ---------- */
+function weekCount(g, w) {
+  let n = 0;
+  for (const v of bookings.values()) if (v.group === g && v.week === w) n++;
+  return n;
+}
+function renderWeeks() {
+  const box = $("weeks");
+  box.textContent = "";
+  for (let w = 0; w < WEEKS; w++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = `${md(dateOf(w * 7))}–${md(dateOf(w * 7 + 6))}`;
+    b.setAttribute("aria-pressed", String(w === week));
+    b.addEventListener("click", () => { week = w; confirmId = null; renderWeeks(); renderSlots(); });
+    box.appendChild(b);
+  }
+}
+function renderQuota() {
+  const q = $("quota");
+  q.textContent = "";
+  for (const g of GROUPS) {
+    const n = weekCount(g, week);
+    const s = document.createElement("span");
+    s.textContent = `${g} 組 ${n}/${LIMIT}`;
+    if (n >= LIMIT) s.className = "full";
+    q.appendChild(s);
+  }
+}
+function renderSlots() {
+  if (!profile) return;
+  renderQuota();
+  const g = actingGroup();
+  const t = $("slots");
+  let head = `<thead><tr><th rowspan="2" style="text-align:left;padding-left:12px">日期</th>`;
+  head += `<th colspan="3" class="c sep">Claude・tmuesg01・A、B 組</th><th colspan="3" class="g sep">ChatGPT・tmuesg02・C、D 組</th></tr><tr>`;
+  for (const a of ACCTS) BLOCKS.forEach((b, i) => { head += `<th class="mono${i === 0 ? " sep" : ""}">${hh(b.s)}–${hh(b.e)}</th>`; });
+  head += `</tr></thead>`;
+  t.innerHTML = head + "<tbody></tbody>";
+  const tb = t.querySelector("tbody");
+  const now = Date.now();
+  const full = weekCount(g, week) >= LIMIT;
+  for (let i = 0; i < 7; i++) {
+    const di = week * 7 + i;
+    const d = dateOf(di);
+    const tr = document.createElement("tr");
+    const td0 = document.createElement("td");
+    td0.className = "day";
+    td0.innerHTML = `<b>${md(d)}</b> <span class="muted">（${WD[di % 7]}）</span>`;
+    tr.appendChild(td0);
+    for (const a of ACCTS) {
+      BLOCKS.forEach((b, bi) => {
+        const td = document.createElement("td");
+        if (bi === 0) td.className = "sep";
+        const id = `${d}_${a.id}_${b.id}`;
+        const bk = bookings.get(id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const past = endsAt(d, b) <= now;
+        if (bk) {
+          const mine = admin || bk.group === g;
+          btn.className = "slot taken" + (mine && !past ? " mine" : "");
+          btn.style.background = GCOLOR[bk.group] || "var(--muted)";
+          btn.textContent = groupLabel(bk.group);
+          btn.title = `${groupLabel(bk.group)} 已預約` + (bk.name ? `（${bk.name}）` : "");
+          if (mine && !past) {
+            if (confirmId === id) { btn.className = "slot confirm"; btn.style.background = ""; btn.textContent = "確定取消？"; }
+            btn.addEventListener("click", () => onTaken(id, bk));
+          }
+        } else if (past) {
+          btn.className = "slot past"; btn.textContent = "—"; btn.disabled = true;
+        } else {
+          const wrong = ALLOW[g] !== a.id;
+          btn.className = "slot free";
+          btn.textContent = wrong ? (a.id === "claude" ? "限 A、B 組" : "限 C、D 組") : "預約";
+          btn.disabled = full || wrong;
+          btn.title = wrong ? "本組不可預約這個帳號" : full ? "本組本週已達 3 次" : `預約 ${md(d)} ${a.label} ${hh(b.s)}–${hh(b.e)}`;
+          btn.addEventListener("click", () => book(d, a.id, b.id, di, btn));
+        }
+        td.appendChild(btn);
+        tr.appendChild(td);
+      });
+    }
+    tb.appendChild(tr);
+  }
+}
+function note(text) { const n = $("booknote"); n.textContent = text || ""; n.hidden = !text; }
+async function book(d, a, b, di, btn) {
+  const g = actingGroup();
+  const w = Math.floor(di / 7);
+  note(""); btn.textContent = "預約中…"; btn.disabled = true;
+  const bref = doc(db, "bookings", `${d}_${a}_${b}`);
+  const qref = doc(db, "quota", `${g}_${w}`);
+  try {
+    await runTransaction(db, async (tx) => {
+      const [bs, qs] = [await tx.get(bref), await tx.get(qref)];
+      if (bs.exists()) throw new Error("這個時段已被其他組預約。");
+      const n = qs.exists() ? qs.data().count : 0;
+      if (n >= LIMIT) throw new Error("本組本週已預約 3 次。");
+      tx.set(qref, { count: n + 1 });
+      tx.set(bref, { date: d, acct: a, block: b, week: w, group: g, uid: me.uid, name: profile.name, at: serverTimestamp() });
+    });
+    note(`已預約 ${md(d)} ${a === "claude" ? "Claude" : "ChatGPT"} ${hh(BLOCKS[b - 1].s)}–${hh(BLOCKS[b - 1].e)}。`);
+  } catch (e) { note(errText(e)); renderSlots(); }
+}
+async function onTaken(id, bk) {
+  if (confirmId !== id) { confirmId = id; renderSlots(); return; }
+  confirmId = null;
+  const bref = doc(db, "bookings", id);
+  const qref = doc(db, "quota", `${bk.group}_${bk.week}`);
+  try {
+    await runTransaction(db, async (tx) => {
+      const [bs, qs] = [await tx.get(bref), await tx.get(qref)];
+      if (!bs.exists()) return;
+      tx.set(qref, { count: Math.max(0, (qs.exists() ? qs.data().count : 1) - 1) });
+      tx.delete(bref);
+    });
+    note("已取消預約。");
+  } catch (e) { note(errText(e)); renderSlots(); }
+}
+
+/* ---------- 聊天室 ---------- */
+function stamp(ts) {
+  const ms = ts && ts.toMillis ? ts.toMillis() : Date.now();
+  const d = new Date(ms + 8 * 36e5);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+}
+let lastSent = false;
+function renderMsgs() {
+  const box = $("msgs");
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.textContent = "";
+  if (!msgs.length) {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "還沒有訊息。在下方輸入問題，助教會在這裡回覆。";
+    box.appendChild(p);
+    return;
+  }
+  for (const m of msgs) {
+    const el = document.createElement("div");
+    el.className = "msg" + (me && m.uid === me.uid ? " me" : "") + (m.ta ? " ta" : "");
+    const who = document.createElement("div");
+    who.className = "who";
+    if (m.ta) { const b = document.createElement("span"); b.className = "tabadge"; b.textContent = "助教"; who.appendChild(b); }
+    const nm = document.createElement("span");
+    nm.textContent = [m.group && m.group !== "TA" ? m.group + " 組" : "", m.name].filter(Boolean).join("・");
+    who.appendChild(nm);
+    const tm = document.createElement("span");
+    tm.textContent = stamp(m.at);
+    who.appendChild(tm);
+    const bub = document.createElement("div");
+    bub.className = "bubble";
+    bub.textContent = m.text;
+    el.append(who, bub);
+    box.appendChild(el);
+  }
+  if (atBottom || lastSent) { box.scrollTop = box.scrollHeight; lastSent = false; }
+}
+$("compose").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const inp = $("chatinput");
+  const text = inp.value.trim();
+  if (!text || !profile) return;
+  $("sendbtn").disabled = true;
+  lastSent = true;
+  try {
+    await addDoc(collection(db, "chat"), { text: text.slice(0, 500), uid: me.uid, name: profile.name, group: profile.group, ta: admin, at: serverTimestamp() });
+    inp.value = "";
+  } catch (e) { $("livestate").textContent = errText(e); }
+  $("sendbtn").disabled = false;
+  inp.focus();
+});
+$("chatinput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("compose").requestSubmit(); }
+});
+
+/* ---------- 助教：名單與匯出 ---------- */
+function renderRoster() {
+  const t = $("rostertable");
+  const rows = [...users].sort((a, b) => (a.group + a.studentId).localeCompare(b.group + b.studentId));
+  $("rostercount").textContent = `共 ${rows.length} 人`;
+  t.innerHTML = `<thead><tr><th>組別</th><th>姓名</th><th>學號</th><th>Email</th><th>本週預約</th></tr></thead><tbody></tbody>`;
+  const tb = t.querySelector("tbody");
+  for (const u of rows) {
+    const tr = document.createElement("tr");
+    for (const v of [u.group === "TA" ? "助教" : u.group, u.name, u.studentId, u.email, u.group in ALLOW ? `${weekCount(u.group, week)}/${LIMIT}` : ""]) {
+      const td = document.createElement("td"); td.textContent = v || ""; tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+}
+function csv(rows) {
+  return "﻿" + rows.map((r) => r.map((v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+}
+function save(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$("csvusers").addEventListener("click", () => {
+  save("註冊名單.csv", csv([["組別", "姓名", "學號", "Email"], ...users.map((u) => [u.group, u.name, u.studentId, u.email])]));
+});
+$("csvbook").addEventListener("click", () => {
+  const rows = [...bookings.entries()].sort().map(([id, b]) => [b.date, b.acct === "claude" ? "Claude" : "ChatGPT", `${hh(BLOCKS[b.block - 1].s)}-${hh(BLOCKS[b.block - 1].e)}`, b.group, b.name]);
+  save("預約紀錄.csv", csv([["日期", "帳號", "時段", "組別", "預約人"], ...rows]));
+});
+</script>
+
+</body>
+</html>
