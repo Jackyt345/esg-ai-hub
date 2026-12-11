@@ -160,6 +160,26 @@ table.slots { border-collapse: collapse; width: 100%; min-width: 720px; font-siz
 .roster { min-width: 560px; }
 .roster td, .roster th { text-align: left; padding-left: 12px; }
 input[readonly], textarea[readonly] { background: var(--surface); color: var(--muted); }
+
+.works { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.work { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; background: var(--bg); }
+.work .thumb { display: block; width: 100%; aspect-ratio: 1191 / 1684; object-fit: cover; object-position: top; background: var(--surface); border: 0; padding: 0; cursor: zoom-in; }
+.work .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.work .info { padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+.work .gname { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.work .gname .badge { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: #fff; font-family: var(--font-mono); font-size: 12px; flex: none; }
+.work .title { font-size: 14px; line-height: 1.5; }
+.work .row button { flex: 1; padding: 6px 8px; white-space: nowrap; }
+.viewer { position: fixed; inset: 0; z-index: 50; background: #0b0f0d; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: #fff; }
+.viewer[hidden] { display: none !important; }
+.vbar { display: flex; align-items: center; gap: 12px; padding: 10px max(16px, env(safe-area-inset-left, 0px)); padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+.vbar .vtitle { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vbar button, .vnav button { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; }
+.vstage { overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 8px 16px; touch-action: pan-x pan-y pinch-zoom; }
+.vstage img { max-width: 100%; max-height: 100%; object-fit: contain; margin: auto; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+.vstage.zoom { align-items: flex-start; justify-content: flex-start; }
+.vstage.zoom img { max-width: none; max-height: none; width: 180%; margin: 0 auto; }
+.vnav { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); font-variant-numeric: tabular-nums; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -203,6 +223,12 @@ input[readonly], textarea[readonly] { background: var(--surface); color: var(--m
   </form>
 
   <div id="app" hidden>
+  <section aria-labelledby="h-works">
+    <h2 id="h-works">期末成果</h2>
+    <p class="small muted">四組的 A2 海報與期末簡報。點海報可放大閱讀，點「看簡報」可在網頁內逐頁翻閱；按鍵盤左右鍵或在手機上左右滑動換頁。</p>
+    <div class="works" id="works"></div>
+  </section>
+
   <section aria-labelledby="h-acct">
     <h2 id="h-acct">兩組課程帳號</h2>
     <div class="accounts">
@@ -270,6 +296,12 @@ input[readonly], textarea[readonly] { background: var(--surface); color: var(--m
       <li>本網站蒐集的姓名、學號、組別與 email 僅供本課程使用，學期結束後刪除。</li>
     </ol>
   </section>
+</div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <div class="vbar"><span class="vtitle" id="vtitle"></span><button type="button" class="small-btn" id="vzoom">放大</button><button type="button" class="small-btn" id="vclose">關閉</button></div>
+  <div class="vstage" id="vstage"><img id="vimg" alt=""></div>
+  <div class="vnav" id="vnav"><button type="button" class="small-btn" id="vprev">上一頁</button><span id="vpage"></span><button type="button" class="small-btn" id="vnext">下一頁</button></div>
 </div>
 
 <script type="module">
@@ -380,13 +412,87 @@ $("register").addEventListener("submit", async (ev) => {
 });
 
 /* ---------- 主畫面 ---------- */
+
+/* ---------- 期末成果 ---------- */
+const WORKS = [
+  { g: "A", name: "兔猻", title: "台達電 vs 光寶科：再生電力使用的三年比較", pages: 14 },
+  { g: "B", name: "猞猁", title: "AI 算力時代的水資源隱憂：Amazon 與 Microsoft 資料中心冷卻用水比較", pages: 16 },
+  { g: "C", name: "石虎", title: "職場友善與性別共融：遠傳 vs 中華電信福利政策比較", pages: 17 },
+  { g: "D", name: "蒂爾卡約虎貓", title: "Amazon vs Microsoft：企業如何照顧中低收入者", pages: 19 }
+];
+let vList = [], vIdx = 0, vTitle = "";
+function renderWorks() {
+  const box = $("works");
+  box.textContent = "";
+  for (const w of WORKS) {
+    const k = w.g.toLowerCase();
+    const card = document.createElement("article");
+    card.className = "work";
+    card.innerHTML = `
+      <button type="button" class="thumb" aria-label="放大閱讀 ${w.g} 組海報"><img loading="lazy" src="works/${k}-thumb.jpg" alt="${w.g} 組 ${w.name} A2 海報縮圖"></button>
+      <div class="info">
+        <div class="gname"><span class="badge" style="background:${GCOLOR[w.g]}">${w.g}</span><span>${w.name}</span><span class="small muted" style="font-weight:400;margin-left:auto">${ALLOW[w.g] === "claude" ? "Claude" : "ChatGPT"}</span></div>
+        <div class="title"></div><div class="small muted">A2 海報・簡報 ${w.pages} 頁</div>
+        <div class="row"><button type="button" class="ghost" data-act="poster">看海報</button><button type="button" data-act="slides">看簡報</button></div>
+      </div>`;
+    card.querySelector(".title").textContent = w.title;
+    const poster = () => openViewer([`works/${k}-poster.jpg`], `${w.g} 組 ${w.name}｜A2 海報`, true);
+    const slides = () => openViewer(Array.from({ length: w.pages }, (_, i) => `works/${k}-${String(i + 1).padStart(2, "0")}.jpg`), `${w.g} 組 ${w.name}｜期末簡報`, false);
+    card.querySelector(".thumb").addEventListener("click", poster);
+    card.querySelector('[data-act="poster"]').addEventListener("click", poster);
+    card.querySelector('[data-act="slides"]').addEventListener("click", slides);
+    box.appendChild(card);
+  }
+}
+function openViewer(list, title, isPoster) {
+  vList = list; vIdx = 0; vTitle = title;
+  $("vtitle").textContent = title;
+  $("vstage").classList.remove("zoom");
+  $("vzoom").textContent = "放大";
+  $("vzoom").hidden = !isPoster;
+  $("vnav").style.visibility = list.length > 1 ? "visible" : "hidden";
+  $("viewer").hidden = false;
+  document.body.style.overflow = "hidden";
+  showPage();
+  $("vclose").focus();
+}
+function showPage() {
+  const img = $("vimg");
+  img.src = vList[vIdx];
+  img.alt = `${vTitle} 第 ${vIdx + 1} 頁`;
+  $("vpage").textContent = `${vIdx + 1} / ${vList.length}`;
+  $("vprev").disabled = vIdx === 0;
+  $("vnext").disabled = vIdx === vList.length - 1;
+  $("vstage").scrollTo(0, 0);
+  if (vList[vIdx + 1]) { const pre = new Image(); pre.src = vList[vIdx + 1]; }
+}
+function closeViewer() { $("viewer").hidden = true; document.body.style.overflow = ""; $("vimg").src = ""; }
+function step(d) { const n = vIdx + d; if (n >= 0 && n < vList.length) { vIdx = n; showPage(); } }
+$("vprev").addEventListener("click", () => step(-1));
+$("vnext").addEventListener("click", () => step(1));
+$("vclose").addEventListener("click", closeViewer);
+$("vzoom").addEventListener("click", () => { const z = $("vstage").classList.toggle("zoom"); $("vzoom").textContent = z ? "符合畫面" : "放大"; });
+document.addEventListener("keydown", (e) => {
+  if ($("viewer").hidden) return;
+  if (e.key === "Escape") closeViewer();
+  else if (e.key === "ArrowRight") step(1);
+  else if (e.key === "ArrowLeft") step(-1);
+});
+let tx = null;
+$("vstage").addEventListener("touchstart", (e) => { tx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+$("vstage").addEventListener("touchend", (e) => {
+  if (tx === null || $("vstage").classList.contains("zoom")) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+});
+
 function enterApp() {
   show("app", true); show("userchip", true);
   $("userlabel").textContent = `${profile.name}・${profile.group === "TA" ? "助教" : profile.group + " 組"}`;
   $("mygrouplabel").textContent = admin ? "" : `本組：${profile.group} 組（${ALLOW[profile.group] === "claude" ? "Claude" : "ChatGPT"}）`;
   show("actgroupwrap", admin);
   show("roster", admin);
-  renderWeeks(); renderGroups(); renderSlots();
+  renderWeeks(); renderGroups(); renderSlots(); renderWorks();
   if (unsubs.length) return;
   unsubs.push(onSnapshot(collection(db, "groups"), (s) => {
     const next = {}; s.forEach((d) => { next[d.id] = d.data(); });
