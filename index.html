@@ -13,44 +13,36 @@ body { margin: 0; }
 
 /* Layout: one reading column; diagonal slim strips mark sections; booking grid scrolls inside its own box */
 :root {
+  color-scheme: light;
   --bg: #ffffff;
-  --surface: #f6f8f7;
-  --fg: #1c2421;
-  --muted: #5d6b66;
-  --line: #dde4e1;
-  --accent: #127a63;
-  --accent-soft: rgba(18,122,99,0.10);
-  --claude: #b85a35;
-  --claude-soft: rgba(184,90,53,0.10);
-  --gpt: #2f5f9e;
-  --gpt-soft: rgba(47,95,158,0.10);
-  --amber: #d39b1c;
-  --ga: #127a63; --gb: #2f5f9e; --gc: #b85a35; --gd: #8a5bb0;
-  --danger: #b3261e;
-  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --surface: #faf7f1;
+  --fg: #2b2a27;
+  --muted: #6b665d;
+  --line: #e8e1d4;
+  --gold: #C4A265;
+  --beige: #E6D9BC;
+  --bluegrey: #B8C3C9;
+  --accent: #8a6a2e;
+  --accent-soft: rgba(196,162,101,0.16);
+  --claude: #a0664c;
+  --claude-soft: rgba(160,102,76,0.10);
+  --gpt: #56707d;
+  --gpt-soft: rgba(86,112,125,0.12);
+  --amber: #C4A265;
+  --ga: #8a6a2e; --gb: #56707d; --gc: #a0664c; --gd: #66744f;
+  --danger: #a8443a;
+  --shadow: 0 10px 28px rgba(110,90,50,0.12);
+  --ease: cubic-bezier(.22,.8,.26,1);
+  --font-body: "Microsoft JhengHei", "微軟正黑體", "Noto Sans TC", "PingFang TC", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #121715; --surface: #1a211e; --fg: #e5ece9; --muted: #9aa9a3; --line: #2c3632;
-  --accent: #4cc3a3; --accent-soft: rgba(76,195,163,0.14);
-  --claude: #e08a63; --claude-soft: rgba(224,138,99,0.15);
-  --gpt: #7fa8e0; --gpt-soft: rgba(127,168,224,0.15);
-  --amber: #e8b84a; --ga: #4cc3a3; --gb: #7fa8e0; --gc: #e08a63; --gd: #b993dc; --danger: #f2827a;
-  color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #121715; --surface: #1a211e; --fg: #e5ece9; --muted: #9aa9a3; --line: #2c3632;
-  --accent: #4cc3a3; --accent-soft: rgba(76,195,163,0.14);
-  --claude: #e08a63; --claude-soft: rgba(224,138,99,0.15);
-  --gpt: #7fa8e0; --gpt-soft: rgba(127,168,224,0.15);
-  --amber: #e8b84a; --ga: #4cc3a3; --gb: #7fa8e0; --gc: #e08a63; --gd: #b993dc; --danger: #f2827a;
-  color-scheme: dark }
 
 body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.65; }
 .wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; display: grid; gap: 40px; }
 h1, h2, h3 { text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(24px, 4vw, 32px); font-weight: 700; letter-spacing: 0.02em; }
 h2 { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-h2::before { content: ""; width: 18px; height: 4px; background: var(--accent); transform: skewX(-38deg); border-radius: 1px; flex: none; }
+h2::before { content: ""; width: 18px; height: 4px; background: var(--gold); transform: skewX(-38deg); border-radius: 1px; flex: none; }
 p { margin: 0; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
@@ -58,10 +50,10 @@ p { margin: 0; }
 
 .strips { display: flex; gap: 6px; height: 5px; margin-bottom: 14px; }
 .strips i { display: block; height: 4px; transform: skewX(-38deg); border-radius: 1px; }
-.strips i:nth-child(1) { width: 56px; background: var(--accent); }
-.strips i:nth-child(2) { width: 26px; background: var(--claude); }
-.strips i:nth-child(3) { width: 12px; background: var(--gpt); }
-.strips i:nth-child(4) { width: 6px; background: var(--amber); }
+.strips i:nth-child(1) { width: 56px; background: var(--gold); }
+.strips i:nth-child(2) { width: 26px; background: var(--beige); }
+.strips i:nth-child(3) { width: 12px; background: var(--bluegrey); }
+.strips i:nth-child(4) { width: 6px; background: var(--gold); }
 header { display: grid; gap: 8px; }
 header .lead { max-width: 64ch; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
@@ -170,21 +162,146 @@ input[readonly], textarea[readonly] { background: var(--surface); color: var(--m
 .work .gname .badge { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: #fff; font-family: var(--font-mono); font-size: 12px; flex: none; }
 .work .title { font-size: 14px; line-height: 1.5; }
 .work .row button { flex: 1; padding: 6px 8px; white-space: nowrap; }
-.viewer { position: fixed; inset: 0; z-index: 50; background: #0b0f0d; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: #fff; }
+.viewer { position: fixed; inset: 0; z-index: 50; background: #f4f0e8; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: var(--fg); animation: vfade .28s var(--ease); }
 .viewer[hidden] { display: none !important; }
-.vbar { display: flex; align-items: center; gap: 12px; padding: 10px max(16px, env(safe-area-inset-left, 0px)); padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
-.vbar .vtitle { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vbar button, .vnav button { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; }
-.vstage { overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 8px 16px; touch-action: pan-x pan-y pinch-zoom; }
-.vstage img { max-width: 100%; max-height: 100%; object-fit: contain; margin: auto; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
-.vstage.zoom { align-items: flex-start; justify-content: flex-start; }
-.vstage.zoom img { max-width: none; max-height: none; width: 180%; margin: 0 auto; }
-.vnav { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); font-variant-numeric: tabular-nums; font-size: 14px; }
+@keyframes vfade { from { opacity: 0; } to { opacity: 1; } }
+.vbar { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-left, 0px)); padding-top: calc(10px + env(safe-area-inset-top, 0px)); border-bottom: 1px solid var(--line); background: #fff; }
+.vbar .vtitle { flex: 1 1 200px; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vbar button, .vnav button { background: #fff; border: 1px solid var(--line); color: var(--fg); }
+.vbar button:hover:not(:disabled), .vnav button:hover:not(:disabled) { border-color: var(--gold); color: var(--accent); }
+.zoombar { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+.zoombar button { border: 0; border-radius: 0; background: transparent; color: var(--fg); padding: 4px 12px; font-size: 15px; line-height: 1.2; }
+.zoombar button:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
+.zoombar .zval { min-width: 4.6em; font-family: var(--font-mono); font-size: 13px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.vstage { overflow: auto; display: grid; padding: 16px; touch-action: pan-x pan-y; cursor: default; overscroll-behavior: contain; }
+.vstage.pannable { cursor: grab; }
+.vstage.dragging { cursor: grabbing; user-select: none; }
+.vstage img { display: block; background: #fff; box-shadow: 0 6px 28px rgba(90,70,40,0.18); transition: opacity .2s ease; user-select: none; -webkit-user-drag: none; margin: auto; }
+.vstage img.fading { opacity: 0; }
+.vnav { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); font-variant-numeric: tabular-nums; font-size: 14px; border-top: 1px solid var(--line); background: #fff; }
+.vhint { font-size: 12px; color: var(--muted); }
+@media (max-width: 560px) { .vhint { display: none; } }
+
+/* ---------- 導覽列 ---------- */
+.topnav { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.topnav .in { max-width: 1040px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; position: relative; }
+.topnav .in::-webkit-scrollbar { display: none; }
+.topnav .brand { font-weight: 700; font-size: 14px; white-space: nowrap; margin-right: 10px; display: inline-flex; align-items: center; gap: 8px; color: var(--fg); text-decoration: none; }
+.topnav .brand::before { content: ""; width: 14px; height: 4px; background: var(--gold); transform: skewX(-38deg); border-radius: 1px; }
+.topnav a.nl { color: var(--muted); text-decoration: none; font-size: 14px; padding: 12px 10px; white-space: nowrap; transition: color .2s; }
+.topnav a.nl:hover, .topnav a.nl.on { color: var(--accent); }
+.navbar { position: absolute; bottom: -1px; height: 3px; background: var(--gold); transform: skewX(-38deg); border-radius: 1px; transition: left .35s var(--ease), width .35s var(--ease); pointer-events: none; }
+section[id], header[id] { scroll-margin-top: 64px; }
+
+/* ---------- 首屏流線 ---------- */
+header { position: relative; padding-top: 8px; }
+.flow { position: absolute; right: 0; top: 0; width: min(46%, 420px); height: 150px; pointer-events: none; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 80%, transparent); }
+.flow i { position: absolute; left: -30%; height: 4px; border-radius: 1px; transform: skewX(-38deg); animation: flow 9s linear infinite; opacity: 0; }
+.flow i:nth-child(1) { top: 18px; width: 90px; background: var(--gold); animation-delay: 0s; }
+.flow i:nth-child(2) { top: 40px; width: 44px; background: var(--beige); animation-delay: 1.6s; animation-duration: 11s; }
+.flow i:nth-child(3) { top: 62px; width: 120px; background: var(--bluegrey); animation-delay: 3.1s; }
+.flow i:nth-child(4) { top: 84px; width: 26px; background: var(--gold); animation-delay: 4.4s; animation-duration: 8s; }
+.flow i:nth-child(5) { top: 106px; width: 70px; background: var(--beige); animation-delay: 5.8s; animation-duration: 12s; }
+.flow i:nth-child(6) { top: 128px; width: 40px; background: var(--bluegrey); animation-delay: 7s; }
+@keyframes flow { 0% { transform: translateX(0) skewX(-38deg); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(560px) skewX(-38deg); opacity: 0; } }
+header h1, header .lead, header .meta { position: relative; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 8px; }
+.stat { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; position: relative; overflow: hidden; }
+.stat::before { content: ""; position: absolute; left: 12px; top: 0; width: 28px; height: 3px; background: var(--gold); transform: skewX(-38deg); }
+.stat b { display: block; font-size: 26px; font-family: var(--font-mono); font-weight: 600; color: var(--accent); line-height: 1.2; }
+.stat span { font-size: 12.5px; color: var(--muted); }
+
+/* ---------- 進場動畫 ---------- */
+.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* ---------- 成果卡片互動 ---------- */
+.work { transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s; position: relative; }
+.work::before { content: ""; position: absolute; z-index: 2; top: 10px; left: -8px; width: 34px; height: 4px; background: var(--gold); transform: skewX(-38deg); transition: width .4s var(--ease); }
+.work:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--beige); }
+.work:hover::before { width: 64px; }
+.work .thumb { overflow: hidden; }
+.work .thumb img { transition: transform .6s var(--ease); }
+.work:hover .thumb img { transform: scale(1.04); }
+button { transition: background-color .2s, border-color .2s, color .2s, transform .15s; }
+button:active:not(:disabled) { transform: scale(0.97); }
+button.ghost:hover:not(:disabled) { background: var(--accent-soft); }
+.gcard, .acct, .gate { background: #fff; transition: box-shadow .3s, border-color .3s; }
+.gcard:focus-within { border-color: var(--gold); box-shadow: var(--shadow); }
+
+/* ---------- AI 學習 ---------- */
+.tabs { display: flex; gap: 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); position: relative; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { white-space: nowrap; flex: none; }
+.tabs button { background: transparent; border: 0; border-radius: 0; color: var(--muted); padding: 8px 12px; font-size: 14.5px; }
+.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 700; }
+.tabs .tabbar { position: absolute; bottom: 0; height: 3px; background: var(--gold); transform: skewX(-38deg); transition: left .35s var(--ease), width .35s var(--ease); }
+.panel { animation: pin .45s var(--ease); }
+@keyframes pin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; position: relative; padding-top: 6px; }
+.steps::before { content: ""; position: absolute; left: 6%; right: 6%; top: 27px; height: 2px; background: repeating-linear-gradient(90deg, var(--beige) 0 14px, transparent 14px 20px); }
+.step { background: transparent; border: 0; color: var(--fg); padding: 0; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 13.5px; position: relative; }
+.step .n { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--beige); font-family: var(--font-mono); font-weight: 600; color: var(--muted); transition: all .3s var(--ease); }
+.step:hover .n { border-color: var(--gold); color: var(--accent); }
+.step[aria-pressed="true"] .n { background: var(--gold); border-color: var(--gold); color: #fff; transform: scale(1.08); }
+.step[aria-pressed="true"] { font-weight: 700; color: var(--accent); }
+.stepbox { border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; background: var(--surface); }
+.stepbox h3 { font-size: 16px; }
+.stepbox .warn { font-size: 13px; color: var(--muted); border-left: 3px solid var(--bluegrey); padding-left: 10px; }
+@media (max-width: 560px) { .steps { grid-template-columns: repeat(5, 56px); overflow-x: auto; justify-content: space-between; } .step span.t { font-size: 12px; } }
+
+.promptcard { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 12px 14px; display: grid; gap: 8px; }
+.promptcard pre, .pout { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-body); font-size: 13.5px; line-height: 1.7; background: var(--surface); border-radius: 8px; padding: 10px 12px; border: 1px dashed var(--beige); }
+.promptcard .ph { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.promptcard .ph b { font-size: 14.5px; }
+.tag { font-size: 11.5px; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--line); color: var(--muted); }
+.tag.claude { color: var(--claude); border-color: var(--claude); }
+.tag.gpt { color: var(--gpt); border-color: var(--gpt); }
+.copybtn { margin-left: auto; }
+.copybtn.done { background: var(--gold); border-color: var(--gold); color: #fff; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { background: #fff; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 13px; }
+.chips button[aria-pressed="true"] { border-color: var(--gold); color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.examples .promptcard { animation: pin .4s var(--ease) both; }
+
+.builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 760px) { .builder { grid-template-columns: 1fr; } }
+.builder form { display: grid; gap: 10px; }
+.checks { display: grid; gap: 4px; font-size: 13.5px; }
+.checks label { display: flex; gap: 8px; align-items: flex-start; }
+.checks input { width: auto; margin-top: 4px; accent-color: var(--accent); }
+.outwrap { display: grid; gap: 8px; align-content: start; position: sticky; top: 64px; }
+.meter { height: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--beige), var(--gold)); transition: width .5s var(--ease); }
+
+.checklist { display: grid; gap: 8px; }
+.checklist label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; cursor: pointer; transition: border-color .25s, background-color .25s; font-size: 14px; }
+.checklist label:hover { border-color: var(--beige); }
+.checklist input { width: auto; margin-top: 5px; accent-color: var(--accent); }
+.checklist label.ok { background: var(--accent-soft); border-color: var(--gold); }
+.checklist label.ok span { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal { opacity: 1; transform: none; }
+  .flow { display: none; }
+}
 </style>
 </head>
 <body>
+<nav class="topnav" aria-label="頁面導覽"><div class="in" id="navin">
+  <a class="brand" href="#top">醫療永續 AI 工作站</a>
+  <a class="nl" href="#h-works-sec">期末成果</a>
+  <a class="nl" href="#learn">AI 學習</a>
+  <a class="nl" href="#workspace">登記與預約</a>
+  <a class="nl" href="#stmt">使用聲明</a>
+  <span class="navbar" id="navbar" aria-hidden="true"></span>
+</div></nav>
 <div class="wrap">
-  <header>
+  <header id="top">
+    <div class="flow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="strips" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="headrow">
       <h1>醫療永續與 ESG｜AI 工作站</h1>
@@ -196,14 +313,89 @@ input[readonly], textarea[readonly] { background: var(--surface); color: var(--m
     </div>
     <p class="lead">各組以 Claude 或 ChatGPT 完成分組作業，並生成期末成果發表用的 A2 海報。登入後登記組別、預約使用時段；有任何問題可在聊天室直接問助教。</p>
     <div class="meta"><span>XB500201・115 學年度第 1 學期</span><span>授課教師：蔡文宜</span><span>課程助教：唐晨峰</span></div>
+    <div class="stats" aria-label="課程概況">
+      <div class="stat"><b data-count="4">4</b><span>組期末作品</span></div>
+      <div class="stat"><b data-count="66">66</b><span>頁期末簡報</span></div>
+      <div class="stat"><b data-count="2">2</b><span>種生成式 AI</span></div>
+      <div class="stat"><b data-count="3">3</b><span>次／週・每次 5 小時</span></div>
+    </div>
   </header>
 
-  <section aria-labelledby="h-works">
+  <section aria-labelledby="h-works" id="h-works-sec" class="reveal">
     <h2 id="h-works">期末成果</h2>
-    <p class="small muted">四組的 A2 海報與期末簡報，不需登入即可瀏覽。點海報可放大閱讀，點「看簡報」可在網頁內逐頁翻閱；按鍵盤左右鍵或在手機上左右滑動換頁。</p>
+    <p class="small muted">四組的 A2 海報與期末簡報，不需登入即可瀏覽。開啟後可用「－」「＋」調整縮放比例，按「100%」回到符合畫面；放大後可拖曳移動。簡報可按鍵盤左右鍵或在手機上左右滑動換頁。</p>
     <div class="works" id="works"></div>
   </section>
 
+  <section aria-labelledby="h-learn" id="learn" class="reveal">
+    <h2 id="h-learn">AI 學習</h2>
+    <p class="small muted">從定題到成果揭露的五個步驟、可直接複製的提示詞，以及繳交前的查證清單。預約時段內把整理好的提示詞交給助教輸入即可。</p>
+    <div class="tabs" role="tablist" aria-label="AI 學習內容" id="ltabs">
+      <button type="button" role="tab" aria-selected="true" aria-controls="lp-flow" id="lt-flow">五步驟流程</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="lp-build" id="lt-build" tabindex="-1">提示詞產生器</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="lp-ex" id="lt-ex" tabindex="-1">情境範例</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="lp-check" id="lt-check" tabindex="-1">繳交前查證</button>
+      <span class="tabbar" id="tabbar" aria-hidden="true"></span>
+    </div>
+
+    <div class="panel" role="tabpanel" id="lp-flow" aria-labelledby="lt-flow">
+      <div class="steps" id="steps" role="group" aria-label="五個步驟"></div>
+      <div class="stepbox" id="stepbox" aria-live="polite"></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="lp-build" aria-labelledby="lt-build" hidden>
+      <div class="builder">
+        <form id="bform" onsubmit="return false">
+          <label class="field" for="b-role">角色設定<input id="b-role" value="你是熟悉 GRI、SASB 與 TCFD 的企業永續分析師"></label>
+          <label class="field" for="b-task">任務
+            <select id="b-task">
+              <option value="摘要永續報告書中與我們題目相關的段落">摘要永續報告書重點</option>
+              <option value="比較兩家企業在同一議題的三年數據變化">比較兩家企業的數據</option>
+              <option value="將下列內容對應到 GRI 與 SASB 揭露指標">對應 GRI／SASB 指標</option>
+              <option value="把分析結果改寫成 A2 海報的標題、副標與三段重點文案">撰寫海報文案</option>
+              <option value="提出海報版面配置建議，包含區塊順序與圖表類型">規劃海報版面</option>
+            </select>
+          </label>
+          <label class="field" for="b-topic">我們的題目<input id="b-topic" placeholder="例：台達電與光寶科再生電力使用比較"></label>
+          <label class="field" for="b-data">提供的資料<textarea id="b-data" placeholder="例：兩家公司 2022 至 2024 年永續報告書第 3 章（PDF 已上傳）"></textarea></label>
+          <label class="field" for="b-fmt">輸出格式
+            <select id="b-fmt">
+              <option value="以表格呈現，欄位為指標、年度、數值、報告書頁碼">表格（附頁碼）</option>
+              <option value="以 3 至 5 點條列，每點不超過 40 字">精簡條列</option>
+              <option value="以一段 300 字以內的段落說明">300 字段落</option>
+              <option value="分成標題、副標、三段重點，每段 60 字以內">海報文案結構</option>
+            </select>
+          </label>
+          <div class="checks" role="group" aria-label="附加要求">
+            <label><input type="checkbox" value="每個數據都標註出處與頁碼" checked>標註出處與頁碼</label>
+            <label><input type="checkbox" value="資料中找不到的內容請直接說明，不要推測或補數字" checked>不推測、不補數字</label>
+            <label><input type="checkbox" value="使用繁體中文與臺灣用語" checked>繁體中文</label>
+            <label><input type="checkbox" value="最後列出 3 個我們應該再查證的地方">列出待查證事項</label>
+          </div>
+        </form>
+        <div class="outwrap">
+          <div class="row small"><b>完成度</b><span class="muted" id="bmeterlabel"></span></div>
+          <div class="meter" aria-hidden="true"><i id="bmeter"></i></div>
+          <pre class="pout" id="bout" aria-live="polite"></pre>
+          <div class="row"><button type="button" id="bcopy" class="copybtn" style="margin-left:0">複製提示詞</button><span class="small muted">預約時段內交給助教輸入</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="lp-ex" aria-labelledby="lt-ex" hidden>
+      <div class="chips" id="exchips" role="group" aria-label="篩選範例"></div>
+      <div class="examples" id="examples"></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="lp-check" aria-labelledby="lt-check" hidden>
+      <div class="row small"><b>查證進度</b><span class="muted" id="cklabel"></span></div>
+      <div class="meter" aria-hidden="true"><i id="ckmeter"></i></div>
+      <div class="checklist" id="checklist"></div>
+      <p class="small muted">勾選紀錄只存在你目前使用的瀏覽器。</p>
+    </div>
+  </section>
+
+  <div id="workspace" style="display:grid;gap:40px;scroll-margin-top:64px">
   <section class="gate" id="signin" hidden>
     <p>分組登記、時段預約與助教聊天室需要登入，請使用 Google 帳號登入。</p>
     <div class="row"><button type="button" id="googlebtn">使用 Google 登入</button></div>
@@ -286,8 +478,9 @@ input[readonly], textarea[readonly] { background: var(--surface); color: var(--m
     <div class="gridbox"><table class="slots roster" id="rostertable"></table></div>
   </section>
   </div>
+  </div>
 
-  <section class="statement" aria-labelledby="h-stmt">
+  <section class="statement reveal" aria-labelledby="h-stmt" id="stmt">
     <h2 id="h-stmt">使用聲明</h2>
     <ol>
       <li>期末成果海報與期末書面報告須加註所使用的 AI（Claude、ChatGPT 或兩者）；書面報告末頁附 AI 使用聲明，列出工具、使用日期、用途、主要提示詞與人工查證方式。</li>
@@ -299,10 +492,346 @@ input[readonly], textarea[readonly] { background: var(--surface); color: var(--m
 </div>
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vtitle">
-  <div class="vbar"><span class="vtitle" id="vtitle"></span><button type="button" class="small-btn" id="vzoom">放大</button><button type="button" class="small-btn" id="vclose">關閉</button></div>
-  <div class="vstage" id="vstage"><img id="vimg" alt=""></div>
+  <div class="vbar">
+    <span class="vtitle" id="vtitle"></span>
+    <div class="zoombar" role="group" aria-label="縮放">
+      <button type="button" id="zout" aria-label="縮小">－</button>
+      <button type="button" class="zval" id="zreset" title="回到 100%（符合畫面）">100%</button>
+      <button type="button" id="zin" aria-label="放大">＋</button>
+    </div>
+    <span class="vhint">Ctrl＋滾輪縮放・拖曳移動</span>
+    <button type="button" class="small-btn" id="vclose">關閉</button>
+  </div>
+  <div class="vstage" id="vstage"><img id="vimg" alt="" draggable="false"></div>
   <div class="vnav" id="vnav"><button type="button" class="small-btn" id="vprev">上一頁</button><span id="vpage"></span><button type="button" class="small-btn" id="vnext">下一頁</button></div>
 </div>
+
+<script>
+/* ========== 公開區：期末成果、AI 學習、導覽與動畫（不需登入，不依賴 Firebase） ========== */
+(function () {
+document.documentElement.classList.add("js");
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const GCOLOR = { A: "var(--ga)", B: "var(--gb)", C: "var(--gc)", D: "var(--gd)" };
+const ALLOW = { A: "Claude", B: "Claude", C: "ChatGPT", D: "ChatGPT" };
+
+/* ---------- 期末成果 ---------- */
+const WORKS = [
+  { g: "A", name: "兔猻", title: "台達電 vs 光寶科：再生電力使用的三年比較", pages: 14 },
+  { g: "B", name: "猞猁", title: "AI 算力時代的水資源隱憂：Amazon 與 Microsoft 資料中心冷卻用水比較", pages: 16 },
+  { g: "C", name: "石虎", title: "職場友善與性別共融：遠傳 vs 中華電信福利政策比較", pages: 17 },
+  { g: "D", name: "蒂爾卡約虎貓", title: "Amazon vs Microsoft：企業如何照顧中低收入者", pages: 19 }
+];
+(function renderWorks() {
+  const box = $("works");
+  WORKS.forEach((w, i) => {
+    const k = w.g.toLowerCase();
+    const card = document.createElement("article");
+    card.className = "work reveal";
+    card.style.transitionDelay = (i * 90) + "ms";
+    card.innerHTML = `
+      <button type="button" class="thumb" aria-label="放大閱讀 ${w.g} 組海報"><img loading="lazy" src="works/${k}-thumb.jpg" alt="${w.g} 組 ${esc(w.name)} A2 海報縮圖"></button>
+      <div class="info">
+        <div class="gname"><span class="badge" style="background:${GCOLOR[w.g]}">${w.g}</span><span>${esc(w.name)}</span><span class="small muted" style="font-weight:400;margin-left:auto">${ALLOW[w.g]}</span></div>
+        <div class="title">${esc(w.title)}</div><div class="small muted">A2 海報・簡報 ${w.pages} 頁</div>
+        <div class="row"><button type="button" class="ghost" data-act="poster">看海報</button><button type="button" data-act="slides">看簡報</button></div>
+      </div>`;
+    const poster = () => openViewer([`works/${k}-poster.jpg`], `${w.g} 組 ${w.name}｜A2 海報`);
+    const slides = () => openViewer(Array.from({ length: w.pages }, (_, j) => `works/${k}-${String(j + 1).padStart(2, "0")}.jpg`), `${w.g} 組 ${w.name}｜期末簡報`);
+    card.querySelector(".thumb").addEventListener("click", poster);
+    card.querySelector('[data-act="poster"]').addEventListener("click", poster);
+    card.querySelector('[data-act="slides"]').addEventListener("click", slides);
+    box.appendChild(card);
+  });
+})();
+
+/* ---------- 閱讀器與縮放（100% = 符合畫面） ---------- */
+const ZMIN = 0.5, ZMAX = 4, ZSTEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
+let vList = [], vIdx = 0, vTitle = "", zoom = 1, lastFocus = null;
+const stage = $("vstage"), img = $("vimg");
+function fitWidth() {
+  if (!img.naturalWidth) return 0;
+  const W = stage.clientWidth - 32, H = stage.clientHeight - 32;
+  return Math.max(80, Math.min(W, H * img.naturalWidth / img.naturalHeight));
+}
+function applyZoom(z, ax, ay) {
+  z = Math.min(ZMAX, Math.max(ZMIN, Math.round(z * 100) / 100));
+  const fw = fitWidth(); if (!fw) { zoom = z; return; }
+  const rect = stage.getBoundingClientRect();
+  const px = ax == null ? stage.clientWidth / 2 : ax - rect.left;
+  const py = ay == null ? stage.clientHeight / 2 : ay - rect.top;
+  const rx = (stage.scrollLeft + px) / Math.max(1, stage.scrollWidth);
+  const ry = (stage.scrollTop + py) / Math.max(1, stage.scrollHeight);
+  zoom = z;
+  img.style.width = Math.round(fw * z) + "px";
+  img.style.height = "auto";
+  stage.scrollLeft = rx * stage.scrollWidth - px;
+  stage.scrollTop = ry * stage.scrollHeight - py;
+  const pan = stage.scrollWidth > stage.clientWidth + 1 || stage.scrollHeight > stage.clientHeight + 1;
+  stage.classList.toggle("pannable", pan);
+  $("zreset").textContent = Math.round(z * 100) + "%";
+  $("zout").disabled = z <= ZMIN; $("zin").disabled = z >= ZMAX;
+}
+function stepZoom(dir) {
+  const next = dir > 0 ? ZSTEPS.find((v) => v > zoom + 0.001) : [...ZSTEPS].reverse().find((v) => v < zoom - 0.001);
+  applyZoom(next == null ? zoom : next);
+}
+function openViewer(list, title) {
+  lastFocus = document.activeElement;
+  vList = list; vIdx = 0; vTitle = title; zoom = 1;
+  $("vtitle").textContent = title;
+  $("vnav").style.visibility = list.length > 1 ? "visible" : "hidden";
+  $("viewer").hidden = false;
+  document.body.style.overflow = "hidden";
+  showPage();
+  $("vclose").focus();
+}
+function showPage() {
+  img.classList.add("fading");
+  img.onload = () => { applyZoom(zoom); stage.scrollTo(0, 0); img.classList.remove("fading"); };
+  img.src = vList[vIdx];
+  img.alt = `${vTitle} 第 ${vIdx + 1} 頁`;
+  $("vpage").textContent = `${vIdx + 1} / ${vList.length}`;
+  $("vprev").disabled = vIdx === 0;
+  $("vnext").disabled = vIdx === vList.length - 1;
+  if (vList[vIdx + 1]) { const pre = new Image(); pre.src = vList[vIdx + 1]; }
+}
+function closeViewer() {
+  $("viewer").hidden = true; document.body.style.overflow = ""; img.removeAttribute("src"); img.style.width = "";
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+function step(d) { const n = vIdx + d; if (n >= 0 && n < vList.length) { vIdx = n; showPage(); } }
+$("vprev").addEventListener("click", () => step(-1));
+$("vnext").addEventListener("click", () => step(1));
+$("vclose").addEventListener("click", closeViewer);
+$("zin").addEventListener("click", () => stepZoom(1));
+$("zout").addEventListener("click", () => stepZoom(-1));
+$("zreset").addEventListener("click", () => applyZoom(1));
+window.addEventListener("resize", () => { if (!$("viewer").hidden) applyZoom(zoom); });
+document.addEventListener("keydown", (e) => {
+  if ($("viewer").hidden) return;
+  if (e.key === "Escape") closeViewer();
+  else if (e.key === "ArrowRight" && zoom <= 1) step(1);
+  else if (e.key === "ArrowLeft" && zoom <= 1) step(-1);
+  else if (e.key === "+" || e.key === "=") { e.preventDefault(); stepZoom(1); }
+  else if (e.key === "-" || e.key === "_") { e.preventDefault(); stepZoom(-1); }
+  else if (e.key === "0") { e.preventDefault(); applyZoom(1); }
+});
+stage.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  applyZoom(zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), e.clientX, e.clientY);
+}, { passive: false });
+stage.addEventListener("dblclick", (e) => applyZoom(zoom > 1 ? 1 : 2, e.clientX, e.clientY));
+// 滑鼠拖曳移動
+let drag = null;
+stage.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "mouse" || !stage.classList.contains("pannable")) return;
+  drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop };
+  stage.classList.add("dragging"); stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener("pointermove", (e) => { if (!drag) return; stage.scrollLeft = drag.l - (e.clientX - drag.x); stage.scrollTop = drag.t - (e.clientY - drag.y); });
+const endDrag = () => { drag = null; stage.classList.remove("dragging"); };
+stage.addEventListener("pointerup", endDrag); stage.addEventListener("pointercancel", endDrag);
+// 觸控：雙指縮放、單指左右滑換頁（未放大時）
+let tx = null, pinch = null;
+const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+stage.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 2) { pinch = { d: dist(e.touches), z: zoom, x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 }; tx = null; }
+  else if (e.touches.length === 1) tx = e.touches[0].clientX;
+}, { passive: true });
+stage.addEventListener("touchmove", (e) => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  applyZoom(pinch.z * dist(e.touches) / pinch.d, pinch.x, pinch.y);
+}, { passive: false });
+stage.addEventListener("touchend", (e) => {
+  if (pinch) { if (e.touches.length < 2) pinch = null; return; }
+  if (tx === null || zoom > 1) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+});
+
+/* ---------- AI 學習：分頁 ---------- */
+const tabs = [...document.querySelectorAll("#ltabs [role=tab]")];
+function moveBar(bar, el, parent) { if (!el) return; const r = el.getBoundingClientRect(), pr = parent.getBoundingClientRect(); bar.style.left = (r.left - pr.left + parent.scrollLeft + 8) + "px"; bar.style.width = Math.max(0, r.width - 16) + "px"; }
+function selectTab(t, focus) {
+  tabs.forEach((b) => { const on = b === t; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; $(b.getAttribute("aria-controls")).hidden = !on; });
+  moveBar($("tabbar"), t, $("ltabs"));
+  if (focus) t.focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => selectTab(t));
+  t.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") selectTab(tabs[(i + 1) % tabs.length], true);
+    else if (e.key === "ArrowLeft") selectTab(tabs[(i + tabs.length - 1) % tabs.length], true);
+  });
+});
+
+/* ---------- 五步驟流程 ---------- */
+const STEPS = [
+  { t: "定題", h: "第一步：鎖定比較題目",
+    d: "先決定比較的對象與期間，例如兩家同業、同一企業的三個年度，或同一議題在醫療與科技業的差異。題目越窄，AI 越能給出可查證的內容。",
+    p: "我們是醫療永續與 ESG 課程的學生，想比較兩家企業在「再生電力使用」上的差異。請提出 3 個可以在公開永續報告書中找到數據的比較題目，並說明各需要哪些資料。",
+    w: "題目定案前先確認兩家企業的永續報告書都公開且年度一致。" },
+  { t: "蒐集", h: "第二步：整理永續報告書",
+    d: "把報告書 PDF 交給 AI 摘要，請它標註章節與頁碼，之後回到原文核對。一次只處理一個章節，比整本丟進去準確。",
+    p: "請閱讀附件永續報告書第 3 章，摘要與「再生電力」相關的目標、數據與措施，每一點標註頁碼；報告書中沒有的資訊請寫「未揭露」。",
+    w: "AI 摘要可能漏掉表格數字，數據一律回到原文確認。" },
+  { t: "分析", h: "第三步：對應指標並比較",
+    d: "請 AI 把整理好的資料對應到 GRI、SASB 或 TCFD 指標，再做成比較表。比較表是海報與簡報的骨架。",
+    p: "請將下列兩家企業 2022 至 2024 年的資料對應到 GRI 302 與 GRI 305 指標，做成比較表，欄位為指標、企業、年度、數值、頁碼，最後用 150 字說明主要差異。",
+    w: "請 AI 解釋差異的原因時，要求它區分「報告書寫的」與「推測的」。" },
+  { t: "呈現", h: "第四步：生成海報與簡報",
+    d: "Claude 擅長產出 HTML 或 SVG 版面，ChatGPT 適合生成插圖與潤飾文案。先定標題與三段重點，再談版面。",
+    p: "請根據下列比較表，為 A2 直式海報撰寫標題、副標與三段重點（各 60 字以內），並建議一張最能呈現差異的圖表類型。",
+    w: "海報上的每個數字都要能在報告書找到出處。" },
+  { t: "揭露", h: "第五步：查證與 AI 使用聲明",
+    d: "繳交前逐一核對數據與引用，並在書面報告末頁附 AI 使用聲明，列出工具、使用日期、用途、主要提示詞與人工查證方式。",
+    p: "請根據我們本次的對話，整理一份 AI 使用紀錄：使用的工具、日期、每次的用途與主要提示詞，格式為表格。",
+    w: "聲明要寫實際做了哪些查證，例如逐一比對報告書頁碼。" }
+];
+let curStep = 0;
+function renderStep() {
+  const s = STEPS[curStep];
+  [...$("steps").children].forEach((b, i) => b.setAttribute("aria-pressed", i === curStep));
+  const box = $("stepbox");
+  box.classList.remove("panel"); void box.offsetWidth; box.classList.add("panel");
+  box.innerHTML = `<h3>${esc(s.h)}</h3><p>${esc(s.d)}</p>
+    <div class="promptcard"><div class="ph"><b>範例提示詞</b><button type="button" class="ghost small-btn copybtn">複製</button></div><pre>${esc(s.p)}</pre></div>
+    <p class="warn">${esc(s.w)}</p>`;
+  bindCopy(box.querySelector(".copybtn"), () => s.p);
+}
+STEPS.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "step";
+  b.innerHTML = `<span class="n">${i + 1}</span><span class="t">${esc(s.t)}</span>`;
+  b.addEventListener("click", () => { curStep = i; renderStep(); });
+  $("steps").appendChild(b);
+});
+renderStep();
+
+/* ---------- 複製 ---------- */
+function bindCopy(btn, getText) {
+  btn.addEventListener("click", async () => {
+    const text = getText(); let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch (e2) {} ta.remove();
+    }
+    const old = btn.textContent; btn.textContent = ok ? "已複製" : "請手動選取複製"; btn.classList.add("done");
+    setTimeout(() => { btn.textContent = old; btn.classList.remove("done"); }, 1600);
+  });
+}
+
+/* ---------- 提示詞產生器 ---------- */
+function buildPrompt() {
+  const role = $("b-role").value.trim(), task = $("b-task").value, topic = $("b-topic").value.trim(), data = $("b-data").value.trim(), fmt = $("b-fmt").value;
+  const req = [...document.querySelectorAll("#bform .checks input:checked")].map((c) => c.value);
+  const lines = [];
+  if (role) lines.push(role + "。");
+  lines.push("任務：" + task + "。");
+  lines.push("題目：" + (topic || "（請填寫你們的題目）"));
+  lines.push("資料：" + (data || "（請說明提供給 AI 的資料，例如報告書年度與章節）"));
+  lines.push("輸出格式：" + fmt + "。");
+  if (req.length) { lines.push("要求："); req.forEach((r, i) => lines.push(`${i + 1}. ${r}`)); }
+  $("bout").textContent = lines.join("\n");
+  const score = [role, topic, data].filter(Boolean).length + (req.length >= 2 ? 1 : 0);
+  $("bmeter").style.width = (score / 4 * 100) + "%";
+  $("bmeterlabel").textContent = ["先填題目與資料", "還缺題目或資料", "差一點", "幾乎完成", "可以交給助教了"][score];
+}
+$("bform").addEventListener("input", buildPrompt);
+$("bform").addEventListener("change", buildPrompt);
+bindCopy($("bcopy"), () => $("bout").textContent);
+buildPrompt();
+
+/* ---------- 情境範例 ---------- */
+const EXAMPLES = [
+  { k: "報告書", tool: "Claude", t: "章節摘要附頁碼", p: "請摘要附件永續報告書第 4 章「環境」中與溫室氣體排放相關的內容，以表格呈現：項目、2023 數值、2024 數值、頁碼。報告書沒有寫的請標「未揭露」，不要推估。" },
+  { k: "指標", tool: "Claude", t: "GRI／SASB 指標對應", p: "請將下列措施對應到 GRI 與 SASB 揭露指標，說明對應理由；若沒有合適指標，請直接說明，不要勉強對應。\n（貼上措施清單）" },
+  { k: "比較", tool: "Claude", t: "兩家企業三年比較", p: "請比較 A、B 兩家企業 2022 至 2024 年的再生電力使用比例，做成比較表，再用 200 字說明差異；請區分報告書明確寫出的原因與你的推測。" },
+  { k: "題目", tool: "ChatGPT", t: "題目發想與聚焦", p: "我們想做「醫療院所減碳」相關題目。請提出 5 個可以用公開資料完成的比較題目，每個附上需要的資料來源與可能的困難。" },
+  { k: "海報", tool: "ChatGPT", t: "海報文案潤飾", p: "請把下面這段分析改寫成 A2 海報的三段重點文案，每段 60 字以內，語氣專業、避免誇大，保留所有數字不要改動。\n（貼上分析段落）" },
+  { k: "海報", tool: "Claude", t: "海報版面 HTML", p: "請用 HTML 與 CSS 產出一張 A2 直式海報版面（比例 420 × 594），白底，分成標題區、比較圖表區、三段重點與資料來源區，配色使用淡金與灰藍。" },
+  { k: "查證", tool: "ChatGPT", t: "找出需要再查證的地方", p: "以下是我們的期末報告摘要。請列出 5 個最需要回到原始資料查證的敘述或數字，並說明原因。\n（貼上摘要）" },
+  { k: "查證", tool: "Claude", t: "AI 使用紀錄整理", p: "請根據我們這次的對話整理 AI 使用紀錄表：日期、用途、主要提示詞、產出如何被修改或查證。" }
+];
+const FILTERS = ["全部", "Claude", "ChatGPT", "報告書", "指標", "比較", "海報", "查證"];
+let curFilter = "全部";
+function renderExamples() {
+  const box = $("examples"); box.textContent = "";
+  EXAMPLES.filter((x) => curFilter === "全部" || x.tool === curFilter || x.k === curFilter).forEach((x, i) => {
+    const c = document.createElement("article");
+    c.className = "promptcard"; c.style.animationDelay = (i * 50) + "ms";
+    c.innerHTML = `<div class="ph"><b>${esc(x.t)}</b><span class="tag ${x.tool === "Claude" ? "claude" : "gpt"}">${x.tool}</span><span class="tag">${esc(x.k)}</span><button type="button" class="ghost small-btn copybtn">複製</button></div><pre>${esc(x.p)}</pre>`;
+    bindCopy(c.querySelector(".copybtn"), () => x.p);
+    box.appendChild(c);
+  });
+}
+FILTERS.forEach((f) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = f; b.setAttribute("aria-pressed", f === curFilter);
+  b.addEventListener("click", () => { curFilter = f; [...$("exchips").children].forEach((x) => x.setAttribute("aria-pressed", x === b)); renderExamples(); });
+  $("exchips").appendChild(b);
+});
+renderExamples();
+
+/* ---------- 繳交前查證 ---------- */
+const CHECKS = [
+  "海報與報告中的每個數據，都已回到永續報告書原文核對並標註頁碼",
+  "引用的文獻與網址都實際打開確認過，沒有 AI 編造的來源",
+  "AI 寫的推論已改寫成自己的分析，並與報告書內容區分清楚",
+  "沒有輸入病人個資、病歷或企業未公開資料",
+  "海報上已註明使用的 AI（Claude、ChatGPT 或兩者）",
+  "書面報告末頁附 AI 使用聲明：工具、日期、用途、主要提示詞、查證方式"
+];
+let ck = []; try { ck = JSON.parse(store.get("esg-checks") || "[]"); } catch (e) { ck = []; }
+function renderChecks() {
+  const box = $("checklist"); box.textContent = "";
+  CHECKS.forEach((c, i) => {
+    const l = document.createElement("label");
+    l.className = ck[i] ? "ok" : "";
+    l.innerHTML = `<input type="checkbox" ${ck[i] ? "checked" : ""}><span>${esc(c)}</span>`;
+    l.querySelector("input").addEventListener("change", (e) => { ck[i] = e.target.checked; store.set("esg-checks", JSON.stringify(ck)); updateChecks(); l.classList.toggle("ok", e.target.checked); });
+    box.appendChild(l);
+  });
+  updateChecks();
+}
+function updateChecks() {
+  const n = CHECKS.filter((_, i) => ck[i]).length;
+  $("ckmeter").style.width = (n / CHECKS.length * 100) + "%";
+  $("cklabel").textContent = n === CHECKS.length ? "全部完成，可以繳交" : `${n} / ${CHECKS.length}`;
+}
+renderChecks();
+
+/* ---------- 導覽列目前位置 ---------- */
+const links = [...document.querySelectorAll(".topnav a.nl")];
+function setNav(a) { links.forEach((l) => l.classList.toggle("on", l === a)); moveBar($("navbar"), a, $("navin")); }
+function spy() {
+  let cur = null;
+  for (const a of links) { const t = document.querySelector(a.getAttribute("href")); if (t && t.getBoundingClientRect().top < 140) cur = a; }
+  if (cur) setNav(cur); else { links.forEach((l) => l.classList.remove("on")); $("navbar").style.width = "0"; }
+}
+window.addEventListener("scroll", spy, { passive: true });
+window.addEventListener("resize", () => { spy(); const t = tabs.find((b) => b.getAttribute("aria-selected") === "true"); if (t) moveBar($("tabbar"), t, $("ltabs")); });
+
+/* ---------- 進場與數字動畫 ---------- */
+function countUp(el) {
+  const end = +el.dataset.count; if (reduce) { el.textContent = end; return; }
+  const t0 = performance.now(), dur = 900;
+  const tick = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+  el.textContent = "0"; requestAnimationFrame(tick);
+}
+if ("IntersectionObserver" in window && !reduce) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+} else document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
+document.querySelectorAll("[data-count]").forEach(countUp);
+requestAnimationFrame(() => { selectTab(tabs[0]); spy(); });
+})();
+</script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -412,80 +941,6 @@ $("register").addEventListener("submit", async (ev) => {
 });
 
 /* ---------- 主畫面 ---------- */
-
-/* ---------- 期末成果（公開，不需登入） ---------- */
-const WORKS = [
-  { g: "A", name: "兔猻", title: "台達電 vs 光寶科：再生電力使用的三年比較", pages: 14 },
-  { g: "B", name: "猞猁", title: "AI 算力時代的水資源隱憂：Amazon 與 Microsoft 資料中心冷卻用水比較", pages: 16 },
-  { g: "C", name: "石虎", title: "職場友善與性別共融：遠傳 vs 中華電信福利政策比較", pages: 17 },
-  { g: "D", name: "蒂爾卡約虎貓", title: "Amazon vs Microsoft：企業如何照顧中低收入者", pages: 19 }
-];
-let vList = [], vIdx = 0, vTitle = "";
-function renderWorks() {
-  const box = $("works");
-  box.textContent = "";
-  for (const w of WORKS) {
-    const k = w.g.toLowerCase();
-    const card = document.createElement("article");
-    card.className = "work";
-    card.innerHTML = `
-      <button type="button" class="thumb" aria-label="放大閱讀 ${w.g} 組海報"><img loading="lazy" src="works/${k}-thumb.jpg" alt="${w.g} 組 ${w.name} A2 海報縮圖"></button>
-      <div class="info">
-        <div class="gname"><span class="badge" style="background:${GCOLOR[w.g]}">${w.g}</span><span>${w.name}</span><span class="small muted" style="font-weight:400;margin-left:auto">${ALLOW[w.g] === "claude" ? "Claude" : "ChatGPT"}</span></div>
-        <div class="title"></div><div class="small muted">A2 海報・簡報 ${w.pages} 頁</div>
-        <div class="row"><button type="button" class="ghost" data-act="poster">看海報</button><button type="button" data-act="slides">看簡報</button></div>
-      </div>`;
-    card.querySelector(".title").textContent = w.title;
-    const poster = () => openViewer([`works/${k}-poster.jpg`], `${w.g} 組 ${w.name}｜A2 海報`, true);
-    const slides = () => openViewer(Array.from({ length: w.pages }, (_, i) => `works/${k}-${String(i + 1).padStart(2, "0")}.jpg`), `${w.g} 組 ${w.name}｜期末簡報`, false);
-    card.querySelector(".thumb").addEventListener("click", poster);
-    card.querySelector('[data-act="poster"]').addEventListener("click", poster);
-    card.querySelector('[data-act="slides"]').addEventListener("click", slides);
-    box.appendChild(card);
-  }
-}
-function openViewer(list, title, isPoster) {
-  vList = list; vIdx = 0; vTitle = title;
-  $("vtitle").textContent = title;
-  $("vstage").classList.remove("zoom");
-  $("vzoom").textContent = "放大";
-  $("vzoom").hidden = !isPoster;
-  $("vnav").style.visibility = list.length > 1 ? "visible" : "hidden";
-  $("viewer").hidden = false;
-  document.body.style.overflow = "hidden";
-  showPage();
-  $("vclose").focus();
-}
-function showPage() {
-  const img = $("vimg");
-  img.src = vList[vIdx];
-  img.alt = `${vTitle} 第 ${vIdx + 1} 頁`;
-  $("vpage").textContent = `${vIdx + 1} / ${vList.length}`;
-  $("vprev").disabled = vIdx === 0;
-  $("vnext").disabled = vIdx === vList.length - 1;
-  $("vstage").scrollTo(0, 0);
-  if (vList[vIdx + 1]) { const pre = new Image(); pre.src = vList[vIdx + 1]; }
-}
-function closeViewer() { $("viewer").hidden = true; document.body.style.overflow = ""; $("vimg").src = ""; }
-function step(d) { const n = vIdx + d; if (n >= 0 && n < vList.length) { vIdx = n; showPage(); } }
-renderWorks();
-$("vprev").addEventListener("click", () => step(-1));
-$("vnext").addEventListener("click", () => step(1));
-$("vclose").addEventListener("click", closeViewer);
-$("vzoom").addEventListener("click", () => { const z = $("vstage").classList.toggle("zoom"); $("vzoom").textContent = z ? "符合畫面" : "放大"; });
-document.addEventListener("keydown", (e) => {
-  if ($("viewer").hidden) return;
-  if (e.key === "Escape") closeViewer();
-  else if (e.key === "ArrowRight") step(1);
-  else if (e.key === "ArrowLeft") step(-1);
-});
-let tx = null;
-$("vstage").addEventListener("touchstart", (e) => { tx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
-$("vstage").addEventListener("touchend", (e) => {
-  if (tx === null || $("vstage").classList.contains("zoom")) return;
-  const dx = e.changedTouches[0].clientX - tx; tx = null;
-  if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
-});
 
 function enterApp() {
   show("app", true); show("userchip", true);
