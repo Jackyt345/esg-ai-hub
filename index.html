@@ -198,8 +198,14 @@ input[readonly], textarea[readonly] { background: var(--surface); color: var(--m
     <div class="meta"><span>XB500201・115 學年度第 1 學期</span><span>授課教師：蔡文宜</span><span>課程助教：唐晨峰</span></div>
   </header>
 
+  <section aria-labelledby="h-works">
+    <h2 id="h-works">期末成果</h2>
+    <p class="small muted">四組的 A2 海報與期末簡報，不需登入即可瀏覽。點海報可放大閱讀，點「看簡報」可在網頁內逐頁翻閱；按鍵盤左右鍵或在手機上左右滑動換頁。</p>
+    <div class="works" id="works"></div>
+  </section>
+
   <section class="gate" id="signin" hidden>
-    <p>請使用 Google 帳號登入。</p>
+    <p>分組登記、時段預約與助教聊天室需要登入，請使用 Google 帳號登入。</p>
     <div class="row"><button type="button" id="googlebtn">使用 Google 登入</button></div>
     <span class="err" id="signinerr"></span>
   </section>
@@ -223,12 +229,6 @@ input[readonly], textarea[readonly] { background: var(--surface); color: var(--m
   </form>
 
   <div id="app" hidden>
-  <section aria-labelledby="h-works">
-    <h2 id="h-works">期末成果</h2>
-    <p class="small muted">四組的 A2 海報與期末簡報。點海報可放大閱讀，點「看簡報」可在網頁內逐頁翻閱；按鍵盤左右鍵或在手機上左右滑動換頁。</p>
-    <div class="works" id="works"></div>
-  </section>
-
   <section aria-labelledby="h-acct">
     <h2 id="h-acct">兩組課程帳號</h2>
     <div class="accounts">
@@ -413,7 +413,7 @@ $("register").addEventListener("submit", async (ev) => {
 
 /* ---------- 主畫面 ---------- */
 
-/* ---------- 期末成果 ---------- */
+/* ---------- 期末成果（公開，不需登入） ---------- */
 const WORKS = [
   { g: "A", name: "兔猻", title: "台達電 vs 光寶科：再生電力使用的三年比較", pages: 14 },
   { g: "B", name: "猞猁", title: "AI 算力時代的水資源隱憂：Amazon 與 Microsoft 資料中心冷卻用水比較", pages: 16 },
@@ -468,6 +468,7 @@ function showPage() {
 }
 function closeViewer() { $("viewer").hidden = true; document.body.style.overflow = ""; $("vimg").src = ""; }
 function step(d) { const n = vIdx + d; if (n >= 0 && n < vList.length) { vIdx = n; showPage(); } }
+renderWorks();
 $("vprev").addEventListener("click", () => step(-1));
 $("vnext").addEventListener("click", () => step(1));
 $("vclose").addEventListener("click", closeViewer);
@@ -492,7 +493,7 @@ function enterApp() {
   $("mygrouplabel").textContent = admin ? "" : `本組：${profile.group} 組（${ALLOW[profile.group] === "claude" ? "Claude" : "ChatGPT"}）`;
   show("actgroupwrap", admin);
   show("roster", admin);
-  renderWeeks(); renderGroups(); renderSlots(); renderWorks();
+  renderWeeks(); renderGroups(); renderSlots();
   if (unsubs.length) return;
   unsubs.push(onSnapshot(collection(db, "groups"), (s) => {
     const next = {}; s.forEach((d) => { next[d.id] = d.data(); });
